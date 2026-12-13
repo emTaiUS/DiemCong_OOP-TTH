@@ -20,11 +20,10 @@ def is_connected(graph):
 
 
 def classify_euler_graph(graph):
-    odd=even=deg_0=0
+    odd=deg_0=0
     for x in graph:
         if(len(graph[x])%2==1): odd+=1
         elif(len(graph[x])==0) : deg_0 +=1
-        else : even+=1
 
     temp=[]
     num=0
