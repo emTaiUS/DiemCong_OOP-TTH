@@ -208,17 +208,20 @@ class Army {
             string line;
             getline(is,line);
             int n;
-            string temp;
+            string num;
             for (int i=line.size()-1;i>=0;i--){
+                if(line[i]=='\r') {
+                    continue;
+                }
                 if(line[i]==' '){
-                    line.erase(line.begin()+i);
+                    line.erase(i);
                     break;
                 }
-                temp+=line[i];
+                num+=line[i];
             }
             name=line;
-            reverse(temp.begin(),temp.end());
-            n=stoi(temp);
+            reverse(num.begin(),num.end());
+            n=stoi(num);
 
             for (int i=0;i<n;i++){  
                 getline(is,line);
@@ -277,7 +280,7 @@ class Battle{
             int n1=first->size();
             int n2=second->size();
             int i=0,j=0;
-            while(i<n1-1&&j<n2-1){
+            while(i<n1&&j<n2){
                 os<<"DUEL"<<' '<<cnt;
                 Soldier* temp1;
                 Soldier* temp2;
