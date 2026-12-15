@@ -4,7 +4,6 @@
 #include <sstream>
 #include <fstream>
 #include <vector>
-#include <algorithm>
 
 
 
@@ -73,9 +72,9 @@ class Soldier{
             return defense>other.attack&&attack>=other.defense;
         }
 
-        void weaken(double p){
-            attack-=p;
-            defense-=p;
+        void weaken(double p2){
+            attack-=p2;
+            defense-=p2;
             if(attack<0) attack = 0;
             if(defense<0) defense = 0;
         }
@@ -206,22 +205,14 @@ class Army {
 
         void read(istream&is){
             string line;
-            getline(is,line);
-            int n;
-            string num;
-            for (int i=line.size()-1;i>=0;i--){
-                if(line[i]=='\r') {
-                    continue;
-                }
-                if(line[i]==' '){
-                    line.erase(i);
-                    break;
-                }
-                num+=line[i];
-            }
-            name=line;
-            reverse(num.begin(),num.end());
-            n=stoi(num);
+            getline(is, line);
+
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' '))
+                line.pop_back();
+
+            size_t pos = line.rfind(' ');
+            name = line.substr(0, pos);
+            int n = stoi(line.substr(pos + 1));
 
             for (int i=0;i<n;i++){  
                 getline(is,line);
@@ -300,15 +291,15 @@ class Battle{
 
                 os<<' '<<temp1->getCode()<<' '<<temp2->getCode();
                 if(temp1->beats(*temp2)){
-                    os <<' '<<"A";
+                    os <<' '<<"A ";
                     temp1->weaken(p);
-                    os<<temp1->getStrength()<<' '<<temp1->getDefense()<<'\n';
+                    os<<fixed<<setprecision(2)<<temp1->getAttack()<<' '<<temp1->getDefense()<<'\n';
                     j++;
                 }
                 else if(temp2->beats(*temp1)){
-                    os <<' '<<"B";
+                    os <<' '<<"B ";
                     temp2->weaken(p);
-                    os<<temp2->getStrength()<<' '<<temp2->getDefense()<<'\n';
+                    os<<fixed<<setprecision(2)<<temp2->getAttack()<<' '<<temp2->getDefense()<<'\n';
                     i++;
                 }
                 else {
@@ -317,15 +308,15 @@ class Battle{
                         i++;j++;
                     }
                     else if(temp1->getStrength()>temp2->getStrength()){
-                        os <<' '<<"A";
+                        os <<' '<<"A ";
                         temp1->weaken(p);
-                        os<<temp1->getStrength()<<' '<<temp1->getDefense()<<'\n';
+                        os<<fixed<<setprecision(2)<<temp1->getAttack()<<' '<<temp1->getDefense()<<'\n';
                         j++;
                     }
                     else {
-                        os <<' '<<"B";
+                        os <<' '<<"B ";
                         temp2->weaken(p);
-                        os<<temp2->getStrength()<<' '<<temp2->getDefense()<<'\n';
+                        os<<fixed<<setprecision(2)<<temp2->getAttack()<<' '<<temp2->getDefense()<<'\n';
                         i++;
                     }   
                 }
@@ -333,7 +324,7 @@ class Battle{
             }
             os<<"RESULT\n";
             if(n1-i>0){
-                os<<first->getName()<<" WIN\n";
+                os<<first->getName()<<" Win\n";
                 os<<first->getGeneral()->toString()<<'\n';
                 while(i<n1-1){
                     os<<first->getSoldiers()[i]->toString()<<'\n';
@@ -341,7 +332,7 @@ class Battle{
                 }
             }
             else if(n2-j>0){
-                os<<second->getName()<<" WIN\n";
+                os<<second->getName()<<" Win\n";
                 os<<second->getGeneral()->toString()<<'\n';
                 while(j<n2-1){
                     os<<second->getSoldiers()[j]->toString()<<'\n';

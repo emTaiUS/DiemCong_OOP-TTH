@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Last Battle - Battle Simulator (25120431)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-panel: rgba(15, 23, 42, 0.78);
+            --border-gold: rgba(245, 158, 11, 0.35);
+            --gold: #f59e0b;
+            --gold-light: #fcd34d;
+            --team-a: #3b82f6;
+            --team-a-glow: rgba(59, 130, 246, 0.45);
+            --team-a-bg: rgba(30, 58, 138, 0.28);
+            --team-b: #ef4444;
+            --team-b-glow: rgba(239, 68, 68, 0.45);
+            --team-b-bg: rgba(127, 29, 29, 0.28);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 18% 20%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 82% 20%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 18px 20px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(7, 11, 20, 0.65);
+            backdrop-filter: blur(12px);
+            position: relative;
+            z-index: 10;
+        }
+
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 3vw, 2.35rem);
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 24px rgba(245, 158, 11, 0.25);
+        }
+
+        .subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(51, 65, 85, 0.95);
+            border-color: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            border-color: #fbbf24;
+            color: #fff;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .speed-group {
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            padding: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .speed-btn.active {
+            background: var(--gold);
+            color: #090d16;
+        }
+
+        .status-pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        /* Main Arena Layout */
+        .main-container {
+            max-width: 1420px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: 310px 1fr 310px;
+            gap: 20px;
+            flex: 1;
+            align-items: start;
+        }
+
+        @media (max-width: 1120px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Army Panels */
+        .army-panel {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .army-panel.team-a {
+            border-top: 3px solid var(--team-a);
+        }
+
+        .army-panel.team-b {
+            border-top: 3px solid var(--team-b);
+        }
+
+        .army-header {
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .team-a .army-header {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), transparent);
+        }
+
+        .team-b .army-header {
+            background: linear-gradient(270deg, rgba(239, 68, 68, 0.22), transparent);
+        }
+
+        .army-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+
+        .team-a .army-name { color: #93c5fd; }
+        .team-b .army-name { color: #fca5a5; }
+
+        .alive-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .roster-list {
+            padding: 12px;
+            max-height: 620px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .roster-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .roster-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+
+        .unit-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .unit-row.general-row {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(30, 41, 59, 0.7));
+            border-color: rgba(245, 158, 11, 0.32);
+        }
+
+        .unit-row.fighting {
+            transform: scale(1.03);
+            border-color: var(--gold);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.18);
+        }
+
+        .unit-row.eliminated {
+            opacity: 0.34;
+            filter: grayscale(1);
+            transform: scale(0.97);
+        }
+
+        .unit-row.eliminated::after {
+            content: "BỊ LOẠI";
+            position: absolute;
+            right: 10px;
+            top: 8px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(127, 29, 29, 0.6);
+        }
+
+        .unit-avatar-sm {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .unit-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .unit-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .unit-code {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .tag-type {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .tag-AG { background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .tag-V  { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+        .tag-A  { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+        .tag-K  { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+
+        .tag-equip {
+            font-size: 0.65rem;
+            color: #fbbf24;
+        }
+
+        .unit-stats-mini {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .unit-stats-mini span b {
+            color: #e2e8f0;
+        }
+
+        /* Center Stage Arena */
+        .center-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .arena-box {
+            background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(245, 158, 11, 0.06);
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .duel-banner {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .duel-round-badge {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            padding: 5px 18px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--gold-light);
+        }
+
+        .fighters-stage {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+            margin: auto 0;
+            position: relative;
+        }
+
+        .fighter-card {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 16px;
+            padding: 18px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, opacity 0.35s ease;
+        }
+
+        .fighter-card.left {
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15);
+        }
+
+        .fighter-card.right {
+            border-color: rgba(239, 68, 68, 0.4);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Clash Animations */
+        .fighter-card.left.clash {
+            animation: clashLeft 0.55s ease;
+        }
+        .fighter-card.right.clash {
+            animation: clashRight 0.55s ease;
+        }
+
+        @keyframes clashLeft {
+            0% { transform: translateX(0) scale(1); }
+            40% { transform: translateX(36px) scale(1.07) rotate(3deg); }
+            65% { transform: translateX(-8px) scale(0.98); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes clashRight {
+            0% { transform: translateX(0) scale(1); }
+            40% { transform: translateX(-36px) scale(1.07) rotate(-3deg); }
+            65% { transform: translateX(8px) scale(0.98); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        .fighter-card.winner {
+            border-color: #10b981;
+            box-shadow: 0 0 32px rgba(16, 185, 129, 0.45);
+            transform: scale(1.03);
+        }
+
+        .fighter-card.loser {
+            opacity: 0.38;
+            filter: grayscale(0.9);
+            transform: scale(0.92) translateY(8px);
+            border-color: #ef4444;
+        }
+
+        .fighter-emblem {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            background: radial-gradient(circle, rgba(30, 41, 59, 1) 0%, rgba(15, 23, 42, 1) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .left .fighter-emblem { border-color: var(--team-a); box-shadow: 0 0 20px var(--team-a-glow); }
+        .right .fighter-emblem { border-color: var(--team-b); box-shadow: 0 0 20px var(--team-b-glow); }
+
+        .fighter-role {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .fighter-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin: 2px 0 12px;
+            color: #fff;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: rgba(9, 13, 22, 0.65);
+            padding: 10px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-top: 2px;
+            color: #f8fafc;
+            transition: color 0.3s;
+        }
+
+        .stat-val.atk { color: #fda4af; }
+        .stat-val.def { color: #7dd3fc; }
+        .stat-val.str { color: #fcd34d; }
+
+        .vs-badge {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.6rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(245, 158, 11, 0.7);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .duel-commentary {
+            margin-top: 16px;
+            text-align: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(9, 13, 22, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .floating-weaken {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            animation: popIn 0.35s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Battle Log */
+        .log-panel {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .log-header {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-feed {
+            max-height: 210px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 4px;
+        }
+
+        .log-feed::-webkit-scrollbar { width: 5px; }
+        .log-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+
+        .log-entry {
+            font-size: 0.82rem;
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.5);
+            border-left: 3px solid var(--gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideFade 0.3s ease;
+        }
+
+        .log-entry.win-A { border-left-color: var(--team-a); }
+        .log-entry.win-B { border-left-color: var(--team-b); }
+        .log-entry.win-NONE { border-left-color: #94a3b8; }
+
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Victory Overlay Banner inside Arena */
+        .victory-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.95));
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .victory-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            margin-bottom: 6px;
+            text-shadow: 0 0 24px rgba(245, 158, 11, 0.5);
+        }
+
+        .survivors-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .survivor-chip {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        /* Fallback Modal if browser blocks file:// fetch */
+        .fallback-box {
+            max-width: 560px;
+            margin: 40px auto;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .fallback-box h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-light);
+            margin-bottom: 10px;
+        }
+
+        .fallback-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="title-wrap">
+        <span style="font-size: 1.6rem;">⚔️</span>
+        <h1>THE LAST BATTLE</h1>
+        <span style="font-size: 1.6rem;">🛡️</span>
+    </div>
+    <div class="subtitle">Mô phỏng trận chiến OOP C++ • MSSV: 25120431</div>
+</header>
+
+<div class="controls-bar" id="controlsBar" style="display:none;">
+    <span class="status-pill" id="fileStatus">● Đã tải tự động output.txt</span>
+    <button class="btn" id="btnTogglePlay" onclick="togglePlay()">⏸ Tạm dừng</button>
+    <button class="btn" onclick="stepForward()">⏭ Bước kế</button>
+    <button class="btn btn-gold" onclick="restartBattle()">🔄 Diễn lại từ đầu</button>
+    <div class="speed-group">
+        <button class="speed-btn" data-speed="2200" onclick="setSpeed(2200, this)">0.5x</button>
+        <button class="speed-btn active" data-speed="1300" onclick="setSpeed(1300, this)">1x</button>
+        <button class="speed-btn" data-speed="650" onclick="setSpeed(650, this)">2x</button>
+        <button class="speed-btn" data-speed="220" onclick="setSpeed(220, this)">5x</button>
+    </div>
+    <label class="btn" style="margin-left: 6px;">
+        📂 Đổi file output.txt
+        <input type="file" accept=".txt" onchange="handleManualFile(event)">
+    </label>
+</div>
+
+<!-- Fallback screen only shown if browser blocks local file fetch -->
+<div id="fallbackScreen" class="fallback-box" style="display:none;">
+    <h2>Không thể tự động đọc output.txt</h2>
+    <p>
+        Trình duyệt của bạn đang chặn tự động đọc tập tin cục bộ qua giao thức <code>file://</code>.<br>
+        Vui lòng mở trang qua Live Server / HTTP Server cùng thư mục với <code>output.txt</code>, hoặc chọn thủ công tập tin <code>output.txt</code> bên dưới:
+    </p>
+    <label class="btn btn-gold" style="padding: 10px 20px; font-size: 0.95rem;">
+        📂 Chọn tập tin output.txt
+        <input type="file" accept=".txt" onchange="handleManualFile(event)">
+    </label>
+</div>
+
+<div class="main-container" id="arenaContainer" style="display:none;">
+    <!-- Team A Roster -->
+    <aside class="army-panel team-a">
+        <div class="army-header">
+            <div class="army-name" id="teamAName">Team A</div>
+            <div class="alive-badge" id="teamAAlive">0/0</div>
+        </div>
+        <div class="roster-list" id="teamARoster"></div>
+    </aside>
+
+    <!-- Center Battle Stage -->
+    <main class="center-stage">
+        <div class="arena-box" id="arenaBox">
+            <div class="duel-banner">
+                <span class="duel-round-badge" id="duelBadge">CHUẨN BỊ XUẤT TRẬN</span>
+            </div>
+
+            <div class="fighters-stage" id="fightersStage">
+                <!-- Left Fighter -->
+                <div class="fighter-card left" id="cardLeft">
+                    <div class="fighter-emblem" id="iconLeft">🛡️</div>
+                    <div class="fighter-role" id="roleLeft">ĐỘI 1</div>
+                    <div class="fighter-name" id="nameLeft">---</div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Tấn công</span>
+                            <span class="stat-val atk" id="atkLeft">0.00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Phòng thủ</span>
+                            <span class="stat-val def" id="defLeft">0.00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Sức mạnh</span>
+                            <span class="stat-val str" id="strLeft">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vs-badge">VS</div>
+
+                <!-- Right Fighter -->
+                <div class="fighter-card right" id="cardRight">
+                    <div class="fighter-emblem" id="iconRight">⚔️</div>
+                    <div class="fighter-role" id="roleRight">ĐỘI 2</div>
+                    <div class="fighter-name" id="nameRight">---</div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Tấn công</span>
+                            <span class="stat-val atk" id="atkRight">0.00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Phòng thủ</span>
+                            <span class="stat-val def" id="defRight">0.00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Sức mạnh</span>
+                            <span class="stat-val str" id="strRight">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="victoryArea" style="display:none;"></div>
+
+            <div class="duel-commentary" id="duelCommentary">
+                Đang tập hợp đội hình hai đạo quân...
+            </div>
+        </div>
+
+        <!-- Battle Log -->
+        <section class="log-panel">
+            <div class="log-header">
+                <span>📜 DIỄN BIẾN TRẬN ĐÁNH</span>
+                <span id="duelProgress" style="font-family: 'Plus Jakarta Sans'; font-size: 0.78rem; color: var(--text-muted);">0 / 0 trận</span>
+            </div>
+            <div class="log-feed" id="logFeed"></div>
+        </section>
+    </main>
+
+    <!-- Team B Roster -->
+    <aside class="army-panel team-b">
+        <div class="army-header">
+            <div class="army-name" id="teamBName">Team B</div>
+            <div class="alive-badge" id="teamBAlive">0/0</div>
+        </div>
+        <div class="roster-list" id="teamBRoster"></div>
+    </aside>
+</div>
+
+<script>
+    const ROLE_META = {
+        'AG': { name: 'Tướng (AG)', icon: '👑' },
+        'V':  { name: 'Dũng sĩ (V)', icon: '🛡️' },
+        'A':  { name: 'Cung thủ (A)', icon: '🏹' },
+        'K':  { name: 'Hiệp sĩ (K)', icon: '⚔️' }
+    };
+
+    let battleData = null;
+    let simState = null;
+    let timer = null;
+    let isPlaying = true;
+    let stepDelay = 1300;
+
+    // Auto-fetch output.txt on load
+    window.addEventListener('DOMContentLoaded', () => {
+        fetch('output.txt')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            })
+            .then(text => {
+                startSimulationFromText(text, '● Đã tải tự động output.txt');
+            })
+            .catch(err => {
+                console.warn('Auto fetch output.txt failed:', err);
+                document.getElementById('fallbackScreen').style.display = 'block';
+            });
+    });
+
+    function handleManualFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            startSimulationFromText(ev.target.result, '● Đã nạp: ' + file.name);
+        };
+        reader.readAsText(file);
+    }
+
+    function parseOutputTxt(raw) {
+        const lines = raw.replaceAll('\r', '').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        let idx = 0;
+
+        function readArmy() {
+            const header = lines[idx++];
+            const lastSpace = header.lastIndexOf(' ');
+            const name = header.substring(0, lastSpace);
+            const n = parseInt(header.substring(lastSpace + 1), 10);
+            const members = [];
+            for (let i = 0; i < n; i++) {
+                const parts = lines[idx++].split(' ').filter(Boolean);
+                const type = parts[0];
+                const code = parts[1];
+                const atk = parseFloat(parts[2]);
+                const def = parseFloat(parts[3]);
+                const equipped = parts[4] === 'YES';
+                const str = parseInt(parts[5], 10);
+                const exp = type === 'AG' ? parseFloat(parts[6]) : null;
+                members.push({ type, code, initAtk: atk, initDef: def, equipped, str, exp });
+            }
+            const battleQueue = [];
+            for (let i = 1; i < members.length; i++) battleQueue.push(members[i]);
+            battleQueue.push(members[0]);
+            return { name, n, members, battleQueue };
+        }
+
+        const teamA = readArmy();
+        const teamB = readArmy();
+
+        const duels = [];
+        if (lines[idx] === 'BATTLE') idx++;
+        while (idx < lines.length && lines[idx].startsWith('DUEL ')) {
+            const p = lines[idx++].split(' ').filter(Boolean);
+            duels.push({
+                num: parseInt(p[1], 10),
+                codeA: p[2],
+                codeB: p[3],
+                winner: p[4],
+                winAtk: p[4] !== 'NONE' ? parseFloat(p[5]) : null,
+                winDef: p[4] !== 'NONE' ? parseFloat(p[6]) : null
+            });
+        }
+
+        if (lines[idx] === 'RESULT') idx++;
+        const resultLine = lines[idx++] || 'DRAW';
+        const survivors = [];
+        while (idx < lines.length) {
+            survivors.push(lines[idx++]);
+        }
+
+        return { teamA, teamB, duels, resultLine, survivors };
+    }
+
+    function startSimulationFromText(text, statusLabel) {
+        try {
+            battleData = parseOutputTxt(text);
+        } catch (e) {
+            alert('Lỗi định dạng tập tin output.txt!');
+            return;
+        }
+        document.getElementById('fallbackScreen').style.display = 'none';
+        document.getElementById('controlsBar').style.display = 'flex';
+        document.getElementById('arenaContainer').style.display = 'grid';
+        document.getElementById('fileStatus').textContent = statusLabel;
+        restartBattle();
+    }
+
+    function restartBattle() {
+        clearTimeout(timer);
+        isPlaying = true;
+        document.getElementById('btnTogglePlay').textContent = '⏸ Tạm dừng';
+        document.getElementById('logFeed').innerHTML = '';
+        document.getElementById('victoryArea').style.display = 'none';
+        document.getElementById('fightersStage').style.display = 'grid';
+
+        // Clone live stats
+        const cloneUnits = (army) => army.battleQueue.map(u => ({
+            ...u,
+            atk: u.initAtk,
+            def: u.initDef,
+            alive: true
+        }));
+
+        simState = {
+            unitsA: cloneUnits(battleData.teamA),
+            unitsB: cloneUnits(battleData.teamB),
+            idxA: 0,
+            idxB: 0,
+            duelIdx: 0,
+            phase: 'preview' // 'preview' -> 'resolve' -> 'done'
+        };
+
+        document.getElementById('teamAName').textContent = battleData.teamA.name;
+        document.getElementById('teamBName').textContent = battleData.teamB.name;
+        document.getElementById('duelProgress').textContent = `0 / ${battleData.duels.length} trận`;
+
+        renderRosters();
+        if (battleData.duels.length > 0) {
+            showMatchupPreview();
+            scheduleNext();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function scheduleNext() {
+        clearTimeout(timer);
+        if (!isPlaying || simState.phase === 'done') return;
+        timer = setTimeout(() => {
+            stepForward();
+            if (isPlaying && simState.phase !== 'done') {
+                scheduleNext();
+            }
+        }, stepDelay);
+    }
+
+    function togglePlay() {
+        isPlaying = !isPlaying;
+        document.getElementById('btnTogglePlay').textContent = isPlaying ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+        if (isPlaying) scheduleNext();
+        else clearTimeout(timer);
+    }
+
+    function setSpeed(ms, btn) {
+        stepDelay = ms;
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (isPlaying) scheduleNext();
+    }
+
+    function stepForward() {
+        if (!simState || simState.phase === 'done') return;
+
+        if (simState.phase === 'preview') {
+            resolveCurrentDuel();
+            simState.phase = 'next_preview';
+        } else if (simState.phase === 'next_preview') {
+            if (simState.duelIdx < battleData.duels.length) {
+                showMatchupPreview();
+                simState.phase = 'preview';
+            } else {
+                showFinalResult();
+                simState.phase = 'done';
+            }
+        }
+    }
+
+    function showMatchupPreview() {
+        const duel = battleData.duels[simState.duelIdx];
+        const uA = simState.unitsA[simState.idxA];
+        const uB = simState.unitsB[simState.idxB];
+
+        document.getElementById('duelBadge').textContent = `TRẬN TAY ĐÔI #${duel.num}`;
+
+        const cardL = document.getElementById('cardLeft');
+        const cardR = document.getElementById('cardRight');
+        cardL.className = 'fighter-card left';
+        cardR.className = 'fighter-card right';
+        cardL.querySelectorAll('.floating-weaken').forEach(el => el.remove());
+        cardR.querySelectorAll('.floating-weaken').forEach(el => el.remove());
+
+        document.getElementById('iconLeft').textContent = ROLE_META[uA.type].icon;
+        document.getElementById('roleLeft').textContent = `${battleData.teamA.name} • ${ROLE_META[uA.type].name}`;
+        document.getElementById('nameLeft').textContent = uA.code;
+        document.getElementById('atkLeft').textContent = uA.atk.toFixed(2);
+        document.getElementById('defLeft').textContent = uA.def.toFixed(2);
+        document.getElementById('strLeft').textContent = uA.str;
+
+        document.getElementById('iconRight').textContent = ROLE_META[uB.type].icon;
+        document.getElementById('roleRight').textContent = `${battleData.teamB.name} • ${ROLE_META[uB.type].name}`;
+        document.getElementById('nameRight').textContent = uB.code;
+        document.getElementById('atkRight').textContent = uB.atk.toFixed(2);
+        document.getElementById('defRight').textContent = uB.def.toFixed(2);
+        document.getElementById('strRight').textContent = uB.str;
+
+        document.getElementById('duelCommentary').innerHTML = 
+            `⚔️ <b>${uA.code}</b> (${battleData.teamA.name}) đối đầu <b>${uB.code}</b> (${battleData.teamB.name})!`;
+
+        renderRosters(uA.code, uB.code);
+    }
+
+    function resolveCurrentDuel() {
+        const duel = battleData.duels[simState.duelIdx];
+        const uA = simState.unitsA[simState.idxA];
+        const uB = simState.unitsB[simState.idxB];
+
+        const cardL = document.getElementById('cardLeft');
+        const cardR = document.getElementById('cardRight');
+
+        cardL.classList.add('clash');
+        cardR.classList.add('clash');
+
+        let msg = '';
+        if (duel.winner === 'A') {
+            const oldAtk = uA.atk;
+            uA.atk = duel.winAtk;
+            uA.def = duel.winDef;
+            uB.alive = false;
+            simState.idxB++;
+
+            cardL.classList.add('winner');
+            cardR.classList.add('loser');
+            document.getElementById('atkLeft').textContent = uA.atk.toFixed(2);
+            document.getElementById('defLeft').textContent = uA.def.toFixed(2);
+
+            const badge = document.createElement('div');
+            badge.className = 'floating-weaken';
+            badge.textContent = `THẮNG • Giảm chỉ số (-p)`;
+            cardL.appendChild(badge);
+
+            msg = `🏆 <b>${uA.code}</b> (${battleData.teamA.name}) hạ gục <b>${uB.code}</b>! Chỉ số còn <b>${uA.atk.toFixed(2)} / ${uA.def.toFixed(2)}</b>.`;
+        } else if (duel.winner === 'B') {
+            uB.atk = duel.winAtk;
+            uB.def = duel.winDef;
+            uA.alive = false;
+            simState.idxA++;
+
+            cardR.classList.add('winner');
+            cardL.classList.add('loser');
+            document.getElementById('atkRight').textContent = uB.atk.toFixed(2);
+            document.getElementById('defRight').textContent = uB.def.toFixed(2);
+
+            const badge = document.createElement('div');
+            badge.className = 'floating-weaken';
+            badge.textContent = `THẮNG • Giảm chỉ số (-p)`;
+            cardR.appendChild(badge);
+
+            msg = `🏆 <b>${uB.code}</b> (${battleData.teamB.name}) hạ gục <b>${uA.code}</b>! Chỉ số còn <b>${uB.atk.toFixed(2)} / ${uB.def.toFixed(2)}</b>.`;
+        } else {
+            uA.alive = false;
+            uB.alive = false;
+            simState.idxA++;
+            simState.idxB++;
+
+            cardL.classList.add('loser');
+            cardR.classList.add('loser');
+            msg = `💥 Bất phân thắng bại! Cả <b>${uA.code}</b> và <b>${uB.code}</b> cùng bị loại khỏi cuộc chiến.`;
+        }
+
+        document.getElementById('duelCommentary').innerHTML = msg;
+        addLogEntry(duel);
+        simState.duelIdx++;
+        document.getElementById('duelProgress').textContent = `${simState.duelIdx} / ${battleData.duels.length} trận`;
+        renderRosters();
+    }
+
+    function addLogEntry(duel) {
+        const feed = document.getElementById('logFeed');
+        const div = document.createElement('div');
+        div.className = `log-entry win-${duel.winner}`;
+
+        let outcomeText = '';
+        if (duel.winner === 'A') {
+            outcomeText = `<span style="color:#93c5fd;font-weight:700;">${battleData.teamA.name} thắng</span> <span style="color:#94a3b8;">(${duel.winAtk.toFixed(2)} / ${duel.winDef.toFixed(2)})</span>`;
+        } else if (duel.winner === 'B') {
+            outcomeText = `<span style="color:#fca5a5;font-weight:700;">${battleData.teamB.name} thắng</span> <span style="color:#94a3b8;">(${duel.winAtk.toFixed(2)} / ${duel.winDef.toFixed(2)})</span>`;
+        } else {
+            outcomeText = `<span style="color:#cbd5e1;font-weight:700;">Hòa tay đôi (Cả 2 bị loại)</span>`;
+        }
+
+        div.innerHTML = `
+            <span><b>#${duel.num}</b> &nbsp; ${duel.codeA} <span style="color:var(--gold)">vs</span> ${duel.codeB}</span>
+            <span>${outcomeText}</span>
+        `;
+        feed.prepend(div);
+    }
+
+    function renderRosters(activeCodeA = null, activeCodeB = null) {
+        const renderList = (containerId, aliveId, units, activeCode) => {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            // Display General at top, followed by soldiers in order
+            const general = units[units.length - 1];
+            const ordered = [general, ...units.slice(0, units.length - 1)];
+
+            let aliveCount = 0;
+            ordered.forEach(u => {
+                if (u.alive) aliveCount++;
+                const row = document.createElement('div');
+                row.className = 'unit-row' +
+                    (u.type === 'AG' ? ' general-row' : '') +
+                    (!u.alive ? ' eliminated' : '') +
+                    (u.alive && u.code === activeCode ? ' fighting' : '');
+
+                row.innerHTML = `
+                    <div class="unit-avatar-sm">${ROLE_META[u.type].icon}</div>
+                    <div class="unit-info">
+                        <div class="unit-top">
+                            <span class="unit-code">${u.code}</span>
+                            <span class="tag-type tag-${u.type}">${u.type}</span>
+                            ${u.equipped ? '<span class="tag-equip" title="Có trang bị">✦ Trang bị</span>' : ''}
+                        </div>
+                        <div class="unit-stats-mini">
+                            <span>ATK: <b>${u.atk.toFixed(2)}</b></span>
+                            <span>DEF: <b>${u.def.toFixed(2)}</b></span>
+                            <span>STR: <b>${u.str}</b></span>
+                            ${u.exp !== null ? `<span>EXP: <b>${u.exp.toFixed(2)}</b></span>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById(aliveId).textContent = `Còn lại: ${aliveCount}/${units.length}`;
+        };
+
+        renderList('teamARoster', 'teamAAlive', simState.unitsA, activeCodeA);
+        renderList('teamBRoster', 'teamBAlive', simState.unitsB, activeCodeB);
+    }
+
+    function showFinalResult() {
+        document.getElementById('duelBadge').textContent = 'TRẬN ĐẤU KẾT THÚC';
+        document.getElementById('fightersStage').style.display = 'none';
+        const vArea = document.getElementById('victoryArea');
+        vArea.style.display = 'block';
+
+        const isDraw = battleData.resultLine === 'DRAW';
+        let survivorsHtml = '';
+        if (!isDraw && battleData.survivors.length > 0) {
+            survivorsHtml = `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;">Lực lượng sống sót:</div><div class="survivors-chips">` +
+                battleData.survivors.map(s => `<div class="survivor-chip">🛡️ ${s}</div>`).join('') +
+                `</div>`;
+        }
+
+        vArea.innerHTML = `
+            <div class="victory-card">
+                <div style="font-size: 2.6rem; margin-bottom: 6px;">${isDraw ? '⚖️' : '👑'}</div>
+                <div class="victory-title">${isDraw ? 'HÒA TRẬN (DRAW)' : battleData.resultLine.toUpperCase()}</div>
+                <div style="color: #cbd5e1; font-size: 0.92rem;">
+                    ${isDraw ? 'Cả hai đạo quân đều đã chiến đấu đến người cuối cùng!' : 'Đạo quân chiến thắng đã làm chủ chiến trường!'}
+                </div>
+                ${survivorsHtml}
+            </div>
+        `;
+
+        document.getElementById('duelCommentary').innerHTML = isDraw
+            ? '⚖️ Kết quả chung cuộc: <b>HÒA (DRAW)</b>'
+            : `🎉 Kết quả chung cuộc: <b>${battleData.resultLine}</b>`;
+
+        if (!isDraw && typeof confetti === 'function') {
+            confetti({
+                particleCount: 110,
+                spread: 75,
+                origin: { y: 0.6 }
+            });
+        }
+    }
+</script>
+</body>
+</html>
