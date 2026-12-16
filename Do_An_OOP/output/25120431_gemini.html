@@ -6,21 +6,19 @@
     <title>The Last Battle - Battle Simulator (25120431)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --bg-dark: #090d16;
-            --bg-panel: rgba(15, 23, 42, 0.78);
-            --border-gold: rgba(245, 158, 11, 0.35);
+            --bg-dark: #060913;
+            --bg-panel: rgba(15, 23, 42, 0.85);
+            --border-gold: rgba(245, 158, 11, 0.42);
             --gold: #f59e0b;
-            --gold-light: #fcd34d;
+            --gold-light: #fde68a;
             --team-a: #3b82f6;
-            --team-a-glow: rgba(59, 130, 246, 0.45);
-            --team-a-bg: rgba(30, 58, 138, 0.28);
+            --team-a-glow: rgba(59, 130, 246, 0.65);
             --team-b: #ef4444;
-            --team-b-glow: rgba(239, 68, 68, 0.45);
-            --team-b-bg: rgba(127, 29, 29, 0.28);
+            --team-b-glow: rgba(239, 68, 68, 0.65);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -35,10 +33,10 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-dark);
             background-image: 
-                radial-gradient(circle at 18% 20%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 82% 20%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
-                linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+                radial-gradient(circle at 15% 25%, rgba(59, 130, 246, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(239, 68, 68, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 55%),
+                linear-gradient(180deg, #050811 0%, #0f172a 100%);
             color: var(--text-main);
             min-height: 100vh;
             overflow-x: hidden;
@@ -46,12 +44,79 @@
             flex-direction: column;
         }
 
+        /* ================= COMBAT ANIMATIONS ================= */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            12% { transform: translate(-10px, -7px) rotate(-0.8deg); }
+            25% { transform: translate(10px, 6px) rotate(0.8deg); }
+            38% { transform: translate(-8px, 7px) rotate(-0.5deg); }
+            50% { transform: translate(8px, -6px) rotate(0.5deg); }
+            65% { transform: translate(-5px, 4px) rotate(-0.3deg); }
+            80% { transform: translate(5px, -3px) rotate(0.3deg); }
+        }
+
+        .shake-heavy {
+            animation: screenShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes pulseAuraA {
+            0%, 100% { box-shadow: 0 0 18px rgba(59, 130, 246, 0.25), inset 0 0 15px rgba(59, 130, 246, 0.1); }
+            50% { box-shadow: 0 0 32px rgba(59, 130, 246, 0.5), inset 0 0 25px rgba(59, 130, 246, 0.2); }
+        }
+
+        @keyframes pulseAuraB {
+            0%, 100% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.25), inset 0 0 15px rgba(239, 68, 68, 0.1); }
+            50% { box-shadow: 0 0 32px rgba(239, 68, 68, 0.5), inset 0 0 25px rgba(239, 68, 68, 0.2); }
+        }
+
+        @keyframes slideInLeft {
+            0% { opacity: 0; transform: translateX(-60px) scale(0.88); }
+            70% { opacity: 1; transform: translateX(8px) scale(1.02); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(60px) scale(0.88); }
+            70% { opacity: 1; transform: translateX(-8px) scale(1.02); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes slashLeft {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-45deg); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(15deg); }
+        }
+
+        @keyframes slashRight {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(45deg); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(-15deg); }
+        }
+
+        @keyframes shockwaveRing {
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0.95; border-width: 6px; }
+            100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; border-width: 1px; }
+        }
+
+        @keyframes floatDamage {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+            20% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
+            80% { opacity: 1; transform: translate(-50%, -42px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -60px) scale(0.9); }
+        }
+
+        @keyframes floatEmbers {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            25% { opacity: 0.85; }
+            100% { transform: translateY(-280px) translateX(25px) scale(0.2); opacity: 0; }
+        }
+
         /* Header */
         header {
             text-align: center;
-            padding: 18px 20px 12px;
+            padding: 15px 20px 11px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(7, 11, 20, 0.65);
+            background: rgba(6, 9, 19, 0.78);
             backdrop-filter: blur(12px);
             position: relative;
             z-index: 10;
@@ -73,7 +138,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 24px rgba(245, 158, 11, 0.25);
+            text-shadow: 0 4px 24px rgba(245, 158, 11, 0.3);
         }
 
         .subtitle {
@@ -90,18 +155,18 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             padding: 10px 20px;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.7);
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             font-size: 0.85rem;
         }
 
         .btn {
-            background: rgba(30, 41, 59, 0.85);
+            background: rgba(30, 41, 59, 0.9);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: var(--text-main);
-            padding: 6px 14px;
+            padding: 6px 13px;
             border-radius: 8px;
             cursor: pointer;
             font-family: inherit;
@@ -114,7 +179,7 @@
         }
 
         .btn:hover {
-            background: rgba(51, 65, 85, 0.95);
+            background: rgba(51, 65, 85, 0.98);
             border-color: var(--gold);
             transform: translateY(-1px);
         }
@@ -129,9 +194,19 @@
             background: linear-gradient(135deg, #f59e0b, #d97706);
         }
 
+        .btn-sound-on {
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+        }
+
+        .btn-sound-off {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
         .speed-group {
             display: inline-flex;
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(15, 23, 42, 0.92);
             border-radius: 8px;
             padding: 2px;
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -157,8 +232,8 @@
         .status-pill {
             padding: 5px 12px;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.38);
             color: #6ee7b7;
             font-size: 0.78rem;
             font-weight: 600;
@@ -166,18 +241,18 @@
 
         /* Main Arena Layout */
         .main-container {
-            max-width: 1420px;
+            max-width: 1460px;
             width: 100%;
             margin: 0 auto;
             padding: 18px 20px;
             display: grid;
-            grid-template-columns: 310px 1fr 310px;
+            grid-template-columns: 330px 1fr 330px;
             gap: 20px;
             flex: 1;
             align-items: start;
         }
 
-        @media (max-width: 1120px) {
+        @media (max-width: 1150px) {
             .main-container {
                 grid-template-columns: 1fr;
             }
@@ -187,19 +262,14 @@
         .army-panel {
             background: var(--bg-panel);
             border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             backdrop-filter: blur(14px);
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
         }
 
-        .army-panel.team-a {
-            border-top: 3px solid var(--team-a);
-        }
-
-        .army-panel.team-b {
-            border-top: 3px solid var(--team-b);
-        }
+        .army-panel.team-a { border-top: 3px solid var(--team-a); }
+        .army-panel.team-b { border-top: 3px solid var(--team-b); }
 
         .army-header {
             padding: 14px 16px;
@@ -209,18 +279,13 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
         }
 
-        .team-a .army-header {
-            background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), transparent);
-        }
-
-        .team-b .army-header {
-            background: linear-gradient(270deg, rgba(239, 68, 68, 0.22), transparent);
-        }
+        .team-a .army-header { background: linear-gradient(90deg, rgba(59, 130, 246, 0.25), transparent); }
+        .team-b .army-header { background: linear-gradient(270deg, rgba(239, 68, 68, 0.25), transparent); }
 
         .army-name {
             font-family: 'Cinzel', serif;
             font-weight: 700;
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             letter-spacing: 0.5px;
         }
 
@@ -228,56 +293,51 @@
         .team-b .army-name { color: #fca5a5; }
 
         .alive-badge {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             padding: 3px 10px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.09);
         }
 
         .roster-list {
             padding: 12px;
-            max-height: 620px;
+            max-height: 640px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
-        .roster-list::-webkit-scrollbar {
-            width: 5px;
-        }
-        .roster-list::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 10px;
-        }
+        .roster-list::-webkit-scrollbar { width: 5px; }
+        .roster-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 10px; }
 
         .unit-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
             padding: 9px 11px;
-            border-radius: 10px;
-            background: rgba(30, 41, 59, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
             position: relative;
         }
 
         .unit-row.general-row {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(30, 41, 59, 0.7));
-            border-color: rgba(245, 158, 11, 0.32);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(30, 41, 59, 0.78));
+            border-color: rgba(245, 158, 11, 0.4);
         }
 
         .unit-row.fighting {
             transform: scale(1.03);
             border-color: var(--gold);
-            box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
-            background: rgba(245, 158, 11, 0.18);
+            box-shadow: 0 0 22px rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.22);
         }
 
         .unit-row.eliminated {
-            opacity: 0.34;
+            opacity: 0.3;
             filter: grayscale(1);
             transform: scale(0.97);
         }
@@ -293,20 +353,26 @@
             border: 1px solid rgba(248, 113, 113, 0.5);
             padding: 1px 5px;
             border-radius: 4px;
-            background: rgba(127, 29, 29, 0.6);
+            background: rgba(127, 29, 29, 0.7);
         }
 
-        .unit-avatar-sm {
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
+        .unit-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            flex-shrink: 0;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .unit-icon-box svg {
+            width: 28px;
+            height: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
         }
 
         .unit-info {
@@ -328,17 +394,17 @@
         }
 
         .tag-type {
-            font-size: 0.68rem;
+            font-size: 0.65rem;
             font-weight: 700;
             padding: 1px 6px;
             border-radius: 4px;
             text-transform: uppercase;
         }
 
-        .tag-AG { background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
-        .tag-V  { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
-        .tag-A  { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
-        .tag-K  { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+        .tag-AG { background: rgba(245, 158, 11, 0.28); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .tag-V  { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .tag-A  { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+        .tag-K  { background: rgba(56, 189, 248, 0.24); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
 
         .tag-equip {
             font-size: 0.65rem;
@@ -353,9 +419,7 @@
             color: var(--text-muted);
         }
 
-        .unit-stats-mini span b {
-            color: #e2e8f0;
-        }
+        .unit-stats-mini span b { color: #e2e8f0; }
 
         /* Center Stage Arena */
         .center-stage {
@@ -365,35 +429,135 @@
         }
 
         .arena-box {
-            background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
-            border: 1px solid var(--border-gold);
-            border-radius: 20px;
+            background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.9) 0%, rgba(9, 13, 24, 0.98) 100%);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 22px;
             padding: 22px 20px;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(245, 158, 11, 0.06);
-            min-height: 360px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 0 55px rgba(245, 158, 11, 0.08);
+            min-height: 430px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
+        /* Ambient Arena Particles */
+        .embers-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .ember {
+            position: absolute;
+            bottom: -10px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fbbf24;
+            box-shadow: 0 0 8px #f59e0b;
+            animation: floatEmbers linear infinite;
+        }
+
+        /* Hit Flash & Shockwave Effects */
+        .arena-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(245, 158, 11, 0.3) 50%, transparent 80%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .arena-flash.active {
+            animation: flashBoom 0.45s ease-out;
+        }
+
+        @keyframes flashBoom {
+            0% { opacity: 1; transform: scale(0.8); }
+            100% { opacity: 0; transform: scale(1.35); }
+        }
+
+        .shockwave {
+            position: absolute;
+            left: 50%;
+            top: 47%;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid #fde68a;
+            box-shadow: 0 0 25px #f59e0b, inset 0 0 20px #f59e0b;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 22;
+        }
+
+        .shockwave.active {
+            animation: shockwaveRing 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .slash-arc {
+            position: absolute;
+            left: 50%;
+            top: 47%;
+            width: 190px;
+            height: 190px;
+            pointer-events: none;
+            z-index: 24;
+            opacity: 0;
+        }
+
+        .slash-arc.active-left {
+            animation: slashLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .slash-arc.active-right {
+            animation: slashRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .clash-spark {
+            position: absolute;
+            left: 50%;
+            top: 47%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 3.6rem;
+            z-index: 25;
+            pointer-events: none;
+            filter: drop-shadow(0 0 22px #fbbf24);
+        }
+
+        .clash-spark.active {
+            animation: sparkBurst 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes sparkBurst {
+            0% { transform: translate(-50%, -50%) scale(0.2) rotate(-30deg); opacity: 1; }
+            45% { transform: translate(-50%, -50%) scale(1.4) rotate(12deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.75) rotate(25deg); opacity: 0; }
+        }
+
         .duel-banner {
             text-align: center;
             margin-bottom: 14px;
+            position: relative;
+            z-index: 5;
         }
 
         .duel-round-badge {
             display: inline-block;
             font-family: 'Cinzel', serif;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             letter-spacing: 2px;
-            padding: 5px 18px;
+            padding: 5px 20px;
             border-radius: 999px;
-            background: rgba(245, 158, 11, 0.16);
-            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(245, 158, 11, 0.5);
             color: var(--gold-light);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
         }
 
         .fighters-stage {
@@ -403,80 +567,108 @@
             gap: 16px;
             margin: auto 0;
             position: relative;
+            z-index: 5;
         }
 
         .fighter-card {
-            background: rgba(15, 23, 42, 0.85);
-            border-radius: 16px;
-            padding: 18px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.92);
+            border-radius: 18px;
+            padding: 20px 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
             text-align: center;
             position: relative;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, opacity 0.35s ease;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
         }
 
         .fighter-card.left {
-            border-color: rgba(59, 130, 246, 0.4);
-            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.55);
+            animation: pulseAuraA 3s infinite ease-in-out;
         }
 
         .fighter-card.right {
-            border-color: rgba(239, 68, 68, 0.4);
-            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.55);
+            animation: pulseAuraB 3s infinite ease-in-out;
         }
 
-        /* Clash Animations */
+        .fighter-card.enter-left {
+            animation: slideInLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, pulseAuraA 3s 0.45s infinite ease-in-out;
+        }
+
+        .fighter-card.enter-right {
+            animation: slideInRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards, pulseAuraB 3s 0.45s infinite ease-in-out;
+        }
+
+        /* Clash & Recoil Animations */
         .fighter-card.left.clash {
-            animation: clashLeft 0.55s ease;
+            animation: clashLeft 0.58s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .fighter-card.right.clash {
-            animation: clashRight 0.55s ease;
+            animation: clashRight 0.58s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         @keyframes clashLeft {
             0% { transform: translateX(0) scale(1); }
-            40% { transform: translateX(36px) scale(1.07) rotate(3deg); }
-            65% { transform: translateX(-8px) scale(0.98); }
+            32% { transform: translateX(52px) scale(1.1) rotate(5deg); }
+            58% { transform: translateX(-16px) scale(0.95) rotate(-2deg); }
+            80% { transform: translateX(6px) scale(1.02); }
             100% { transform: translateX(0) scale(1); }
         }
 
         @keyframes clashRight {
             0% { transform: translateX(0) scale(1); }
-            40% { transform: translateX(-36px) scale(1.07) rotate(-3deg); }
-            65% { transform: translateX(8px) scale(0.98); }
+            32% { transform: translateX(-52px) scale(1.1) rotate(-5deg); }
+            58% { transform: translateX(16px) scale(0.95) rotate(2deg); }
+            80% { transform: translateX(-6px) scale(1.02); }
             100% { transform: translateX(0) scale(1); }
         }
 
         .fighter-card.winner {
             border-color: #10b981;
-            box-shadow: 0 0 32px rgba(16, 185, 129, 0.45);
-            transform: scale(1.03);
+            box-shadow: 0 0 38px rgba(16, 185, 129, 0.55);
+            transform: scale(1.04);
         }
 
         .fighter-card.loser {
-            opacity: 0.38;
-            filter: grayscale(0.9);
-            transform: scale(0.92) translateY(8px);
+            opacity: 0.34;
+            filter: grayscale(0.95) brightness(0.7);
+            transform: scale(0.89) translateY(12px) rotate(3deg);
             border-color: #ef4444;
         }
 
+        /* Role Emblem Medal */
         .fighter-emblem {
-            width: 78px;
-            height: 78px;
-            margin: 0 auto 10px;
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 12px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.4rem;
-            background: radial-gradient(circle, rgba(30, 41, 59, 1) 0%, rgba(15, 23, 42, 1) 100%);
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
             position: relative;
+            border: 3px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            transition: transform 0.35s ease;
         }
 
-        .left .fighter-emblem { border-color: var(--team-a); box-shadow: 0 0 20px var(--team-a-glow); }
-        .right .fighter-emblem { border-color: var(--team-b); box-shadow: 0 0 20px var(--team-b-glow); }
+        .fighter-emblem svg {
+            width: 62px;
+            height: 62px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+        }
+
+        .fighter-card.winner .fighter-emblem {
+            transform: scale(1.08);
+        }
+
+        .left .fighter-emblem {
+            border-color: var(--team-a);
+            box-shadow: 0 0 28px var(--team-a-glow);
+        }
+
+        .right .fighter-emblem {
+            border-color: var(--team-b);
+            box-shadow: 0 0 28px var(--team-b-glow);
+        }
 
         .fighter-role {
             font-size: 0.72rem;
@@ -488,7 +680,7 @@
 
         .fighter-name {
             font-family: 'Cinzel', serif;
-            font-size: 1.35rem;
+            font-size: 1.42rem;
             font-weight: 800;
             margin: 2px 0 12px;
             color: #fff;
@@ -498,10 +690,10 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            background: rgba(9, 13, 22, 0.65);
+            background: rgba(9, 13, 22, 0.76);
             padding: 10px 8px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.07);
         }
 
         .stat-item {
@@ -518,7 +710,7 @@
         }
 
         .stat-val {
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 700;
             margin-top: 2px;
             color: #f8fafc;
@@ -532,17 +724,18 @@
         .vs-badge {
             font-family: 'Cinzel', serif;
             font-weight: 900;
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             color: var(--gold);
-            text-shadow: 0 0 20px rgba(245, 158, 11, 0.7);
-            width: 52px;
-            height: 52px;
+            text-shadow: 0 0 22px rgba(245, 158, 11, 0.8);
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.16);
+            border: 1.5px solid rgba(245, 158, 11, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.28);
         }
 
         .duel-commentary {
@@ -550,8 +743,8 @@
             text-align: center;
             padding: 10px 14px;
             border-radius: 10px;
-            background: rgba(9, 13, 22, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(9, 13, 22, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             font-size: 0.9rem;
             color: #e2e8f0;
             min-height: 44px;
@@ -559,24 +752,56 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            position: relative;
+            z-index: 5;
         }
 
         .floating-weaken {
             position: absolute;
             top: 10px;
             right: 12px;
-            background: rgba(245, 158, 11, 0.22);
+            background: rgba(245, 158, 11, 0.28);
             border: 1px solid var(--gold);
             color: var(--gold-light);
             font-size: 0.72rem;
             font-weight: 700;
-            padding: 2px 8px;
+            padding: 2px 9px;
             border-radius: 999px;
             animation: popIn 0.35s ease;
         }
 
+        .floating-status-popup {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.15rem;
+            padding: 4px 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: 30;
+            white-space: nowrap;
+            animation: floatDamage 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .popup-win {
+            background: rgba(6, 78, 59, 0.9);
+            border: 1.5px solid #34d399;
+            color: #6ee7b7;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+        }
+
+        .popup-ko {
+            background: rgba(127, 29, 29, 0.92);
+            border: 1.5px solid #f87171;
+            color: #fca5a5;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+
         @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
+            0% { transform: scale(0.4); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
 
@@ -584,7 +809,7 @@
         .log-panel {
             background: var(--bg-panel);
             border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             padding: 14px 16px;
             backdrop-filter: blur(12px);
         }
@@ -610,13 +835,13 @@
         }
 
         .log-feed::-webkit-scrollbar { width: 5px; }
-        .log-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        .log-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 10px; }
 
         .log-entry {
             font-size: 0.82rem;
             padding: 7px 11px;
             border-radius: 8px;
-            background: rgba(30, 41, 59, 0.5);
+            background: rgba(30, 41, 59, 0.58);
             border-left: 3px solid var(--gold);
             display: flex;
             justify-content: space-between;
@@ -636,20 +861,22 @@
         /* Victory Overlay Banner inside Arena */
         .victory-card {
             text-align: center;
-            padding: 20px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.95));
+            padding: 22px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.97));
             border: 2px solid var(--gold);
             border-radius: 16px;
             animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 5;
         }
 
         .victory-title {
             font-family: 'Cinzel', serif;
-            font-size: 1.8rem;
+            font-size: 1.85rem;
             font-weight: 900;
             color: var(--gold-light);
             margin-bottom: 6px;
-            text-shadow: 0 0 24px rgba(245, 158, 11, 0.5);
+            text-shadow: 0 0 24px rgba(245, 158, 11, 0.6);
         }
 
         .survivors-chips {
@@ -661,14 +888,16 @@
         }
 
         .survivor-chip {
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(30, 41, 59, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             padding: 6px 12px;
             border-radius: 8px;
             font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        /* Fallback Modal if browser blocks file:// fetch */
         .fallback-box {
             max-width: 560px;
             margin: 40px auto;
@@ -693,12 +922,10 @@
             margin-bottom: 18px;
         }
 
-        input[type="file"] {
-            display: none;
-        }
+        input[type="file"] { display: none; }
     </style>
 </head>
-<body>
+<body onclick="unlockAudioContext()">
 
 <header>
     <div class="title-wrap">
@@ -711,6 +938,7 @@
 
 <div class="controls-bar" id="controlsBar" style="display:none;">
     <span class="status-pill" id="fileStatus">● Đã tải tự động output.txt</span>
+    <button class="btn btn-sound-on" id="btnSound" onclick="toggleSound()">🔊 Âm thanh: BẬT</button>
     <button class="btn" id="btnTogglePlay" onclick="togglePlay()">⏸ Tạm dừng</button>
     <button class="btn" onclick="stepForward()">⏭ Bước kế</button>
     <button class="btn btn-gold" onclick="restartBattle()">🔄 Diễn lại từ đầu</button>
@@ -718,15 +946,14 @@
         <button class="speed-btn" data-speed="2200" onclick="setSpeed(2200, this)">0.5x</button>
         <button class="speed-btn active" data-speed="1300" onclick="setSpeed(1300, this)">1x</button>
         <button class="speed-btn" data-speed="650" onclick="setSpeed(650, this)">2x</button>
-        <button class="speed-btn" data-speed="220" onclick="setSpeed(220, this)">5x</button>
+        <button class="speed-btn" data-speed="240" onclick="setSpeed(240, this)">5x</button>
     </div>
-    <label class="btn" style="margin-left: 6px;">
+    <label class="btn">
         📂 Đổi file output.txt
         <input type="file" accept=".txt" onchange="handleManualFile(event)">
     </label>
 </div>
 
-<!-- Fallback screen only shown if browser blocks local file fetch -->
 <div id="fallbackScreen" class="fallback-box" style="display:none;">
     <h2>Không thể tự động đọc output.txt</h2>
     <p>
@@ -752,6 +979,24 @@
     <!-- Center Battle Stage -->
     <main class="center-stage">
         <div class="arena-box" id="arenaBox">
+            <div class="embers-layer" id="embersLayer"></div>
+            <div class="arena-flash" id="arenaFlash"></div>
+            <div class="shockwave" id="shockwaveRing"></div>
+
+            <!-- Sword Slash SVG Arc -->
+            <svg class="slash-arc" id="slashArc" viewBox="0 0 200 200">
+                <defs>
+                    <linearGradient id="slashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                        <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.85"/>
+                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 30 165 Q 105 20 175 40 Q 115 65 45 175 Z" fill="url(#slashGrad)"/>
+            </svg>
+
+            <div class="clash-spark" id="clashSpark">💥</div>
+
             <div class="duel-banner">
                 <span class="duel-round-badge" id="duelBadge">CHUẨN BỊ XUẤT TRẬN</span>
             </div>
@@ -759,7 +1004,7 @@
             <div class="fighters-stage" id="fightersStage">
                 <!-- Left Fighter -->
                 <div class="fighter-card left" id="cardLeft">
-                    <div class="fighter-emblem" id="iconLeft">🛡️</div>
+                    <div class="fighter-emblem" id="emblemLeft"></div>
                     <div class="fighter-role" id="roleLeft">ĐỘI 1</div>
                     <div class="fighter-name" id="nameLeft">---</div>
                     <div class="stat-grid">
@@ -782,7 +1027,7 @@
 
                 <!-- Right Fighter -->
                 <div class="fighter-card right" id="cardRight">
-                    <div class="fighter-emblem" id="iconRight">⚔️</div>
+                    <div class="fighter-emblem" id="emblemRight"></div>
                     <div class="fighter-role" id="roleRight">ĐỘI 2</div>
                     <div class="fighter-name" id="nameRight">---</div>
                     <div class="stat-grid">
@@ -830,22 +1075,237 @@
 </div>
 
 <script>
-    const ROLE_META = {
-        'AG': { name: 'Tướng (AG)', icon: '👑' },
-        'V':  { name: 'Dũng sĩ (V)', icon: '🛡️' },
-        'A':  { name: 'Cung thủ (A)', icon: '🏹' },
-        'K':  { name: 'Hiệp sĩ (K)', icon: '⚔️' }
+    /* ================= 4 CUSTOM CLASS ICONS (1 TƯỚNG + 3 BINH CHỦNG LÍNH) =================
+       - AG (Tướng - Army General): Vương miện Thống soái + Song kiếm chỉ huy
+       - V  (Lính Dũng sĩ - Valiant): Khiên tròn bọc thép + Kiếm tiên phong
+       - A  (Lính Cung thủ - Archer): Cung chiến giương tên sắc bén
+       - K  (Lính Hiệp sĩ - Knight): Mũ giáp Hiệp sĩ (Visored Knight Helm) + Lông vũ
+    */
+    const CLASS_ICONS = {
+        'AG': {
+            label: 'Tướng (AG)',
+            bgA: 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)',
+            bgB: 'linear-gradient(135deg, #991b1b 0%, #f59e0b 100%)',
+            svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 44L6 20L21 31L32 13L43 31L58 20L54 44H10Z" fill="#FDE68A" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="10" y="47" width="44" height="6" rx="2.5" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2"/>
+                    <circle cx="32" cy="10" r="3" fill="#FFFBEB"/>
+                    <circle cx="6" cy="17" r="2.5" fill="#FFFBEB"/>
+                    <circle cx="58" cy="17" r="2.5" fill="#FFFBEB"/>
+                    <path d="M32 25L35 31L32 37L29 31L32 25Z" fill="#DC2626"/>
+                  </svg>`
+        },
+        'V': {
+            label: 'Lính Dũng sĩ (V)',
+            bgA: 'linear-gradient(135deg, #065f46 0%, #10b981 100%)',
+            bgB: 'linear-gradient(135deg, #047857 0%, #34d399 100%)',
+            svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Crossed Sword behind Shield -->
+                    <path d="M48 10L54 16L22 48L16 42L48 10Z" fill="#E2E8F0" stroke="#F8FAFC" stroke-width="2"/>
+                    <path d="M12 46L18 52" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Vanguard Shield -->
+                    <path d="M32 12C22 12 15 16 15 16V31C15 43 32 53 32 53C32 53 49 43 49 31V16C49 16 42 12 32 12Z" fill="#059669" stroke="#ECFDF5" stroke-width="3"/>
+                    <path d="M32 17V47M20 29H44" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round"/>
+                  </svg>`
+        },
+        'A': {
+            label: 'Lính Cung thủ (A)',
+            bgA: 'linear-gradient(135deg, #581c87 0%, #a855f7 100%)',
+            bgB: 'linear-gradient(135deg, #6b21a8 0%, #c084fc 100%)',
+            svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Bow Arc -->
+                    <path d="M18 10C40 16 44 48 18 54" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Bowstring -->
+                    <path d="M18 10L14 32L18 54" stroke="#E2E8F0" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Arrow Shaft & Head -->
+                    <path d="M12 32H52" stroke="#FFFBEB" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M45 25L54 32L45 39" fill="#FBBF24" stroke="#FFFBEB" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Fletching -->
+                    <path d="M12 32L7 27M12 32L7 37" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>`
+        },
+        'K': {
+            label: 'Lính Hiệp sĩ (K)',
+            bgA: 'linear-gradient(135deg, #1d4ed8 0%, #38bdf8 100%)',
+            bgB: 'linear-gradient(135deg, #0369a1 0%, #38bdf8 100%)',
+            svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Knight Plume -->
+                    <path d="M32 12C34 6 44 6 46 13C40 13 36 15 32 14Z" fill="#FBBF24"/>
+                    <!-- Visored Knight Helmet -->
+                    <path d="M17 28C17 18 23.5 12 32 12C40.5 12 47 18 47 28V42L32 53L17 42V28Z" fill="#CBD5E1" stroke="#F8FAFC" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- Visor Slit & Center Guard -->
+                    <path d="M18 29H46" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M32 23V51" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M23 36H28M36 36H41" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>`
+        }
     };
 
+    /* ================= AMBIENT EMBERS GENERATOR ================= */
+    function initArenaEmbers() {
+        const layer = document.getElementById('embersLayer');
+        layer.innerHTML = '';
+        for (let i = 0; i < 18; i++) {
+            const ember = document.createElement('div');
+            ember.className = 'ember';
+            ember.style.left = Math.random() * 100 + '%';
+            ember.style.animationDuration = (3 + Math.random() * 4) + 's';
+            ember.style.animationDelay = (Math.random() * 4) + 's';
+            ember.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
+            layer.appendChild(ember);
+        }
+    }
+
+    /* ================= WEB AUDIO API SOUND ENGINE ================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function unlockAudioContext() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function toggleSound() {
+        unlockAudioContext();
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('btnSound');
+        if (soundEnabled) {
+            btn.textContent = '🔊 Âm thanh: BẬT';
+            btn.className = 'btn btn-sound-on';
+            playTone(520, 0.08, 'sine', 0.12);
+        } else {
+            btn.textContent = '🔇 Âm thanh: TẮT';
+            btn.className = 'btn btn-sound-off';
+        }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15, endFreq = null) {
+        if (!soundEnabled) return;
+        unlockAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    function playSwordClashSound(isDrawDuel = false) {
+        if (!soundEnabled) return;
+        unlockAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        const bufferSize = audioCtx.sampleRate * 0.28;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.06));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const bandpass = audioCtx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(2400, now);
+        bandpass.Q.setValueAtTime(4.5, now);
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.32, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        noise.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start(now);
+
+        playTone(135, 0.24, 'triangle', 0.35, 38);
+        playTone(isDrawDuel ? 420 : 880, 0.18, 'sawtooth', 0.09, isDrawDuel ? 210 : 1240);
+    }
+
+    function playVictoryFanfare(isDraw = false) {
+        if (!soundEnabled) return;
+        unlockAudioContext();
+        if (!audioCtx) return;
+
+        if (isDraw) {
+            playTone(330, 0.3, 'triangle', 0.2);
+            setTimeout(() => playTone(293.66, 0.55, 'triangle', 0.2), 260);
+            return;
+        }
+
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+            setTimeout(() => {
+                playTone(n, idx === 3 ? 0.65 : 0.22, 'triangle', 0.22);
+            }, idx * 130);
+        });
+    }
+
+    /* ================= SCREEN SHAKE & COMBAT ANIMATION FX ================= */
+    function triggerBattleFX(winnerSide) {
+        const arena = document.getElementById('arenaBox');
+        arena.classList.remove('shake-heavy');
+        void arena.offsetWidth;
+        arena.classList.add('shake-heavy');
+
+        const flash = document.getElementById('arenaFlash');
+        flash.classList.remove('active');
+        void flash.offsetWidth;
+        flash.classList.add('active');
+
+        const ring = document.getElementById('shockwaveRing');
+        ring.classList.remove('active');
+        void ring.offsetWidth;
+        ring.classList.add('active');
+
+        const slash = document.getElementById('slashArc');
+        slash.classList.remove('active-left', 'active-right');
+        void slash.offsetWidth;
+        slash.classList.add(winnerSide === 'B' ? 'active-right' : 'active-left');
+
+        const spark = document.getElementById('clashSpark');
+        spark.textContent = winnerSide === 'NONE' ? '💀💥💀' : '⚔️💥';
+        spark.classList.remove('active');
+        void spark.offsetWidth;
+        spark.classList.add('active');
+    }
+
+    function spawnCardPopup(cardEl, text, isWin) {
+        const popup = document.createElement('div');
+        popup.className = 'floating-status-popup ' + (isWin ? 'popup-win' : 'popup-ko');
+        popup.textContent = text;
+        cardEl.appendChild(popup);
+        setTimeout(() => popup.remove(), 1100);
+    }
+
+    /* ================= SIMULATION ENGINE ================= */
     let battleData = null;
     let simState = null;
     let timer = null;
     let isPlaying = true;
     let stepDelay = 1300;
 
-    // Auto-fetch output.txt on load
     window.addEventListener('DOMContentLoaded', () => {
-        fetch('output.txt')
+        initArenaEmbers();
+        fetch('output.txt?t=' + Date.now())
             .then(res => {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.text();
@@ -860,6 +1320,7 @@
     });
 
     function handleManualFile(e) {
+        unlockAudioContext();
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -938,6 +1399,7 @@
     }
 
     function restartBattle() {
+        unlockAudioContext();
         clearTimeout(timer);
         isPlaying = true;
         document.getElementById('btnTogglePlay').textContent = '⏸ Tạm dừng';
@@ -945,7 +1407,6 @@
         document.getElementById('victoryArea').style.display = 'none';
         document.getElementById('fightersStage').style.display = 'grid';
 
-        // Clone live stats
         const cloneUnits = (army) => army.battleQueue.map(u => ({
             ...u,
             atk: u.initAtk,
@@ -959,7 +1420,9 @@
             idxA: 0,
             idxB: 0,
             duelIdx: 0,
-            phase: 'preview' // 'preview' -> 'resolve' -> 'done'
+            phase: 'preview',
+            prevCodeA: null,
+            prevCodeB: null
         };
 
         document.getElementById('teamAName').textContent = battleData.teamA.name;
@@ -987,6 +1450,7 @@
     }
 
     function togglePlay() {
+        unlockAudioContext();
         isPlaying = !isPlaying;
         document.getElementById('btnTogglePlay').textContent = isPlaying ? '⏸ Tạm dừng' : '▶ Tiếp tục';
         if (isPlaying) scheduleNext();
@@ -994,6 +1458,7 @@
     }
 
     function setSpeed(ms, btn) {
+        unlockAudioContext();
         stepDelay = ms;
         document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -1001,6 +1466,7 @@
     }
 
     function stepForward() {
+        unlockAudioContext();
         if (!simState || simState.phase === 'done') return;
 
         if (simState.phase === 'preview') {
@@ -1026,20 +1492,31 @@
 
         const cardL = document.getElementById('cardLeft');
         const cardR = document.getElementById('cardRight');
-        cardL.className = 'fighter-card left';
-        cardR.className = 'fighter-card right';
-        cardL.querySelectorAll('.floating-weaken').forEach(el => el.remove());
-        cardR.querySelectorAll('.floating-weaken').forEach(el => el.remove());
+        cardL.className = 'fighter-card left' + (simState.prevCodeA !== uA.code ? ' enter-left' : '');
+        cardR.className = 'fighter-card right' + (simState.prevCodeB !== uB.code ? ' enter-right' : '');
+        cardL.querySelectorAll('.floating-weaken, .floating-status-popup').forEach(el => el.remove());
+        cardR.querySelectorAll('.floating-weaken, .floating-status-popup').forEach(el => el.remove());
 
-        document.getElementById('iconLeft').textContent = ROLE_META[uA.type].icon;
-        document.getElementById('roleLeft').textContent = `${battleData.teamA.name} • ${ROLE_META[uA.type].name}`;
+        simState.prevCodeA = uA.code;
+        simState.prevCodeB = uB.code;
+
+        const metaA = CLASS_ICONS[uA.type];
+        const emblemL = document.getElementById('emblemLeft');
+        emblemL.style.background = metaA.bgA;
+        emblemL.innerHTML = metaA.svg;
+
+        document.getElementById('roleLeft').textContent = `${battleData.teamA.name} • ${metaA.label}`;
         document.getElementById('nameLeft').textContent = uA.code;
         document.getElementById('atkLeft').textContent = uA.atk.toFixed(2);
         document.getElementById('defLeft').textContent = uA.def.toFixed(2);
         document.getElementById('strLeft').textContent = uA.str;
 
-        document.getElementById('iconRight').textContent = ROLE_META[uB.type].icon;
-        document.getElementById('roleRight').textContent = `${battleData.teamB.name} • ${ROLE_META[uB.type].name}`;
+        const metaB = CLASS_ICONS[uB.type];
+        const emblemR = document.getElementById('emblemRight');
+        emblemR.style.background = metaB.bgB;
+        emblemR.innerHTML = metaB.svg;
+
+        document.getElementById('roleRight').textContent = `${battleData.teamB.name} • ${metaB.label}`;
         document.getElementById('nameRight').textContent = uB.code;
         document.getElementById('atkRight').textContent = uB.atk.toFixed(2);
         document.getElementById('defRight').textContent = uB.def.toFixed(2);
@@ -1048,6 +1525,7 @@
         document.getElementById('duelCommentary').innerHTML = 
             `⚔️ <b>${uA.code}</b> (${battleData.teamA.name}) đối đầu <b>${uB.code}</b> (${battleData.teamB.name})!`;
 
+        playTone(340, 0.08, 'sine', 0.07, 460);
         renderRosters(uA.code, uB.code);
     }
 
@@ -1059,12 +1537,19 @@
         const cardL = document.getElementById('cardLeft');
         const cardR = document.getElementById('cardRight');
 
+        cardL.classList.remove('enter-left');
+        cardR.classList.remove('enter-right');
+        void cardL.offsetWidth;
+
         cardL.classList.add('clash');
         cardR.classList.add('clash');
 
+        const isDoubleKO = duel.winner === 'NONE';
+        triggerBattleFX(duel.winner);
+        playSwordClashSound(isDoubleKO);
+
         let msg = '';
         if (duel.winner === 'A') {
-            const oldAtk = uA.atk;
             uA.atk = duel.winAtk;
             uA.def = duel.winDef;
             uB.alive = false;
@@ -1075,9 +1560,12 @@
             document.getElementById('atkLeft').textContent = uA.atk.toFixed(2);
             document.getElementById('defLeft').textContent = uA.def.toFixed(2);
 
+            spawnCardPopup(cardL, 'THẮNG TRẬN!', true);
+            spawnCardPopup(cardR, 'BỊ HẠ GỤC!', false);
+
             const badge = document.createElement('div');
             badge.className = 'floating-weaken';
-            badge.textContent = `THẮNG • Giảm chỉ số (-p)`;
+            badge.textContent = `Giảm chỉ số (-p)`;
             cardL.appendChild(badge);
 
             msg = `🏆 <b>${uA.code}</b> (${battleData.teamA.name}) hạ gục <b>${uB.code}</b>! Chỉ số còn <b>${uA.atk.toFixed(2)} / ${uA.def.toFixed(2)}</b>.`;
@@ -1092,9 +1580,12 @@
             document.getElementById('atkRight').textContent = uB.atk.toFixed(2);
             document.getElementById('defRight').textContent = uB.def.toFixed(2);
 
+            spawnCardPopup(cardR, 'THẮNG TRẬN!', true);
+            spawnCardPopup(cardL, 'BỊ HẠ GỤC!', false);
+
             const badge = document.createElement('div');
             badge.className = 'floating-weaken';
-            badge.textContent = `THẮNG • Giảm chỉ số (-p)`;
+            badge.textContent = `Giảm chỉ số (-p)`;
             cardR.appendChild(badge);
 
             msg = `🏆 <b>${uB.code}</b> (${battleData.teamB.name}) hạ gục <b>${uA.code}</b>! Chỉ số còn <b>${uB.atk.toFixed(2)} / ${uB.def.toFixed(2)}</b>.`;
@@ -1106,6 +1597,9 @@
 
             cardL.classList.add('loser');
             cardR.classList.add('loser');
+            spawnCardPopup(cardL, 'ĐỒNG QUY VU TẬN', false);
+            spawnCardPopup(cardR, 'ĐỒNG QUY VU TẬN', false);
+
             msg = `💥 Bất phân thắng bại! Cả <b>${uA.code}</b> và <b>${uB.code}</b> cùng bị loại khỏi cuộc chiến.`;
         }
 
@@ -1138,10 +1632,9 @@
     }
 
     function renderRosters(activeCodeA = null, activeCodeB = null) {
-        const renderList = (containerId, aliveId, units, activeCode) => {
+        const renderList = (containerId, aliveId, units, activeCode, side) => {
             const container = document.getElementById(containerId);
             container.innerHTML = '';
-            // Display General at top, followed by soldiers in order
             const general = units[units.length - 1];
             const ordered = [general, ...units.slice(0, units.length - 1)];
 
@@ -1154,30 +1647,39 @@
                     (!u.alive ? ' eliminated' : '') +
                     (u.alive && u.code === activeCode ? ' fighting' : '');
 
-                row.innerHTML = `
-                    <div class="unit-avatar-sm">${ROLE_META[u.type].icon}</div>
-                    <div class="unit-info">
-                        <div class="unit-top">
-                            <span class="unit-code">${u.code}</span>
-                            <span class="tag-type tag-${u.type}">${u.type}</span>
-                            ${u.equipped ? '<span class="tag-equip" title="Có trang bị">✦ Trang bị</span>' : ''}
-                        </div>
-                        <div class="unit-stats-mini">
-                            <span>ATK: <b>${u.atk.toFixed(2)}</b></span>
-                            <span>DEF: <b>${u.def.toFixed(2)}</b></span>
-                            <span>STR: <b>${u.str}</b></span>
-                            ${u.exp !== null ? `<span>EXP: <b>${u.exp.toFixed(2)}</b></span>` : ''}
-                        </div>
+                const meta = CLASS_ICONS[u.type];
+                const iconBox = document.createElement('div');
+                iconBox.className = 'unit-icon-box';
+                iconBox.style.background = side === 'A' ? meta.bgA : meta.bgB;
+                iconBox.title = meta.label;
+                iconBox.innerHTML = meta.svg;
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'unit-info';
+                infoDiv.innerHTML = `
+                    <div class="unit-top">
+                        <span class="unit-code">${u.code}</span>
+                        <span class="tag-type tag-${u.type}">${u.type}</span>
+                        ${u.equipped ? '<span class="tag-equip" title="Có trang bị">✦ Trang bị</span>' : ''}
+                    </div>
+                    <div class="unit-stats-mini">
+                        <span>ATK: <b>${u.atk.toFixed(2)}</b></span>
+                        <span>DEF: <b>${u.def.toFixed(2)}</b></span>
+                        <span>STR: <b>${u.str}</b></span>
+                        ${u.exp !== null ? `<span>EXP: <b>${u.exp.toFixed(2)}</b></span>` : ''}
                     </div>
                 `;
+
+                row.appendChild(iconBox);
+                row.appendChild(infoDiv);
                 container.appendChild(row);
             });
 
             document.getElementById(aliveId).textContent = `Còn lại: ${aliveCount}/${units.length}`;
         };
 
-        renderList('teamARoster', 'teamAAlive', simState.unitsA, activeCodeA);
-        renderList('teamBRoster', 'teamBAlive', simState.unitsB, activeCodeB);
+        renderList('teamARoster', 'teamAAlive', simState.unitsA, activeCodeA, 'A');
+        renderList('teamBRoster', 'teamBAlive', simState.unitsB, activeCodeB, 'B');
     }
 
     function showFinalResult() {
@@ -1187,6 +1689,8 @@
         vArea.style.display = 'block';
 
         const isDraw = battleData.resultLine === 'DRAW';
+        playVictoryFanfare(isDraw);
+
         let survivorsHtml = '';
         if (!isDraw && battleData.survivors.length > 0) {
             survivorsHtml = `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;">Lực lượng sống sót:</div><div class="survivors-chips">` +
@@ -1211,8 +1715,8 @@
 
         if (!isDraw && typeof confetti === 'function') {
             confetti({
-                particleCount: 110,
-                spread: 75,
+                particleCount: 140,
+                spread: 85,
                 origin: { y: 0.6 }
             });
         }
