@@ -20,9 +20,9 @@
 using namespace std;
 
 //25120431
-double v=3,a=2,k=1.5;
-double h0=0.5,h1=1,h2=1.5,h3=2.5;
-int p=15;
+const double v=3,a=2,k=1.5;
+const double h0=0.5,h1=1,h2=1.5,h3=2.5;
+const int p=15;
 
 string fmt(double x) {
     ostringstream os;
