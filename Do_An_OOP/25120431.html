@@ -1290,7 +1290,8 @@ class SoundEngine {
   // 4. PARSER FOR output.txt (Exact 25120431.cpp format)
   // =========================================================================
   function parseOutput(raw) {
-    const lines = raw.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    // Trong parseOutput(raw): thêm .replace(/^\uFEFF/, '') để khử BOM nếu có
+    const lines = raw.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n').map(l => l.trim()).filter(l => l.length > 0);
     let idx = 0;
 
     function readTeam() {
@@ -3854,16 +3855,53 @@ class SoundEngine {
     }
   }
 
-  async function autoFetchOutput() {
-    try {
-      const res = await fetch('output.txt?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const txt = await res.text();
-      loadText(txt, 'output.txt');
-    } catch (_) {
-      el.loaderModal.classList.add('show');
+  function fetchTextViaXHR(url) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.onload = () => {
+      if ((xhr.status === 200 || xhr.status === 0) && xhr.responseText) {
+        resolve(xhr.responseText);
+      } else {
+        reject(new Error(`XHR ${xhr.status}`));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Không truy cập được file local'));
+    xhr.send();
+  });
+}
+
+async function autoFetchOutput() {
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  const url = isHttp ? `output.txt?t=${Date.now()}` : 'output.txt';
+  try {
+    const res = await fetch(url, isHttp ? { cache: 'no-store' } : undefined);
+    if (!res.ok && res.status !== 0) throw new Error(`HTTP ${res.status}`);
+    const txt = await res.text();
+    if (!txt.trim()) throw new Error('output.txt rỗng');
+    loadText(txt, 'output.txt');
+  } catch (fetchErr) {
+    if (!isHttp) {
+      try {
+        const txt = await fetchTextViaXHR('output.txt');
+        if (!txt.trim()) throw new Error('output.txt rỗng');
+        loadText(txt, 'output.txt');
+        return;
+      } catch (xhrErr) {
+        console.warn('file:// bị chặn:', fetchErr, xhrErr);
+        el.loaderMsg.innerHTML =
+          'Trình duyệt đang chặn tự đọc <b>output.txt</b> do mở bằng <b>file://</b> (CORS).<br/>' +
+          'Hãy mở qua <b>Live Server</b> hoặc <code>python -m http.server</code> để tự chạy không cần bấm.';
+      }
+    } else {
+      console.warn('HTTP fetch lỗi:', fetchErr);
+      el.loaderMsg.innerHTML =
+        `<span style="color:#fb7185">Không đọc được output.txt (${fetchErr.message}).</span><br/>` +
+        'Kiểm tra xem <b>output.txt</b> có đúng tên và nằm cùng thư mục với file HTML không.';
     }
+    el.loaderModal.classList.add('show');
   }
+}
 
   function handleFileInput(input) {
     const file = input.files && input.files[0];

@@ -7,16 +7,6 @@
 
 
 
-//Thuộc tính chung lính và tướng đều có :mã, tấn công , phòng thủ , trang bị (có/ko) , sức mạnh
-//Thuộc tính riêng của tướng : Kinh Nghiệm - > hệ số tướng
-//Các phương thức:tính chỉ số thực chiến 
-//Dũng sĩ : V , Cung thủ : A , Hiệp sĩ : K
-
-//Thắng khi Phòng thủ của X > Tấn công của Y và Tấn công của X >= Phòng thủ của Y
-//Nếu ko thắng như cách trên thì ai có chỉ số sức mạnh lớn hơn thắng nếu SM bằng nhau thì cả 2 cùng bị loại 
-//Sau mỗi trận đánh thì nếu thua thì loại còn thắng thì ở lại và bị trừ p(lính và tướng cũng bị trừ ) vào chỉ số như tấn công và phòng thủ
-// buff trang bị và hệ số tướng chỉ buff 1 lần , xếp theo file và tướng ra trận cuối 
-// Ai hết quân trước thì thua cả 2 cùng hết ở round cuối thì Hòa DRAW
 using namespace std;
 
 //25120431
