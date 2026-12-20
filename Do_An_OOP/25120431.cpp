@@ -350,14 +350,13 @@ int main() {
     ifstream fin("input.txt");
     ofstream fout("output.txt");
 
-    Army A, B;
+    Army A,B;
     A.read(fin);
     B.read(fin);
-
     A.print(fout);
     B.print(fout);
 
-    Battle battle(&A, &B);
+    Battle battle(&A,&B);
     battle.run(fout);
 
     return 0;
