@@ -6,7 +6,7 @@ def select_min_edge(graph, visited):
         if(u in visited):
             for v in graph[u]:
                 if(v in visited ): continue
-                if(weight,u_res,v_res)>(graph[u][v],u,v):
+                if weight==1e9+7 or (weight,u_res,v_res)>(graph[u][v],u,v):
                     weight=graph[u][v]
                     u_res=u
                     v_res=v
