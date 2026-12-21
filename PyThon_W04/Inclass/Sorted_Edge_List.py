@@ -3,10 +3,10 @@ def get_sorted_edges(graph):
     edges=[]
     for u in graph:
         for v,w in graph[u].items():
-            if (u,v,w) not in edges and (v,u,w) not in edges:
-                edges.append((min(u,v),max(u,v),w))
+            if u < v:
+                edges.append((u,v,w))
 
-    edges.sort(key= lambda e:(e[2],e[1],e[0]),reverse=False)
+    edges.sort(key= lambda e:(e[2],e[0],e[1]),reverse=False)
 
     return edges
 
