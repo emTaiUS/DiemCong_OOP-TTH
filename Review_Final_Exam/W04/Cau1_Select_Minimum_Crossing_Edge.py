@@ -13,6 +13,3 @@ def select_min_edge(graph, visited):
 
     return (best[1],best[2],best[0])
 
-graph = {'A': {'B': 4, 'C': 2}, 'B': {'A': 4, 'C': 1, 'D': 5, 'E': 6}, 'C': {'A': 2, 'B': 1, 'E': 8}, 'D': {'B': 5, 'E': 3}, 'E': {'B': 6, 'C': 8, 'D': 3}}
-visited = {'A', 'C'}
-print(select_min_edge(graph, visited))
