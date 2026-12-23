@@ -8,7 +8,7 @@ def find_hamiltonian_cycle(graph, start):
     visited.add(start)
 
     def Try():
-        if len(path) == len(graph):
+        if len(path)==len(graph):
             if start in graph[path[-1]]:
                 return True
             return False
@@ -18,8 +18,8 @@ def find_hamiltonian_cycle(graph, start):
                 path.append(v)
                 if Try():
                     return True
+                visited.discard(v)
                 path.pop()
-                visited.remove(v)
         return False
 
     if Try():
